@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Valentine?</title>
+  <style>
+    :root{
+      --bg1:#0b0b12;
+      --bg2:#121225;
+      --card:#151529cc;
+      --border:#ffffff14;
+      --text:#f6f6fb;
+      --muted:#b9b9d2;
+      --yes1:#ff4d6d;
+      --yes2:#ff7aa2;
+      --no:#2a2a3a;
+      --shadow: 0 20px 60px rgba(0,0,0,.45);
+      --radius: 22px;
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 15% 20%, rgba(255,77,109,.18), transparent 55%),
+        radial-gradient(1000px 700px at 85% 70%, rgba(255,122,162,.12), transparent 55%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      overflow:hidden;
+    }
+
+    .wrap{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:24px;
+    }
+
+    .card{
+      width:min(520px, 92vw);
+      background: var(--card);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      backdrop-filter: blur(10px);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .glow{
+      position:absolute;
+      inset:-60px;
+      background: radial-gradient(circle at 30% 20%, rgba(255,77,109,.18), transparent 45%),
+                  radial-gradient(circle at 70% 80%, rgba(255,122,162,.14), transparent 45%);
+      filter: blur(18px);
+      pointer-events:none;
+    }
+
+    h1{
+      margin:0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      letter-spacing: -0.02em;
+      text-align:center;
+    }
+
+    p{
+      margin:0 0 18px;
+      color: var(--muted);
+      text-align:center;
+      line-height:1.45;
+      font-size: clamp(14px, 2.4vw, 16px);
+    }
+
+    .stage{
+      position:relative;
+      height: 140px;
+      margin-top: 14px;
+      border-radius: 18px;
+      border: 1px dashed rgba(255,255,255,.10);
+      background: rgba(255,255,255,.03);
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .buttons{
+      position:relative;
+      width:100%;
+      height:100%;
+    }
+
+    button{
+      appearance:none;
+      border:0;
+      outline:0;
+      cursor:pointer;
+      font-weight:600;
+      border-radius: 999px;
+      padding: 14px 18px;
+      min-width: 140px;
+      transition: transform .12s ease, filter .12s ease, box-shadow .12s ease;
+      user-select:none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    button:active{
+      transform: scale(.98);
+    }
+
+    .yes{
+      background: linear-gradient(135deg, var(--yes1), var(--yes2));
+      color: #13030a;
+      box-shadow: 0 16px 40px rgba(255,77,109,.18);
+      position:absolute;
+      left: 16%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .no{
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.12);
+      position:absolute;
+      left: 58%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .yes:hover{ filter: brightness(1.05); }
+    .no:hover{ filter: brightness(1.05); }
+
+    .hint{
+      margin-top: 14px;
+      text-align:center;
+      font-size: 13px;
+      color: rgba(185,185,210,.85);
+    }
+
+    .footer{
+      margin-top: 18px;
+      text-align:center;
+      font-size: 12px;
+      color: rgba(185,185,210,.55);
+    }
+
+    /* Result overlay */
+    .overlay{
+      position:fixed;
+      inset:0;
+      display:none;
+      place-items:center;
+      padding:24px;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(6px);
+      z-index:50;
+    }
+
+    .overlay.show{ display:grid; }
+
+    .result{
+      width:min(560px, 94vw);
+      background: rgba(18,18,37,.85);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 26px;
+      box-shadow: var(--shadow);
+      padding: 26px 22px;
+      text-align:center;
+      position:relative;
+      overflow:hidden;
+    }
+
+    .result h2{
+      margin:0 0 10px;
+      font-size: clamp(22px, 4vw, 32px);
+      letter-spacing: -0.02em;
+    }
+
+    .result p{
+      margin:0;
+      color: rgba(240,240,255,.85);
+      font-size: clamp(14px, 2.4vw, 16px);
+    }
+
+    .close{
+      margin-top: 16px;
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.12);
+      min-width: 160px;
+    }
+
+    /* floating hearts (confetti) */
+    .heart{
+      position:fixed;
+      left:0;
+      top:0;
+      width: 14px;
+      height: 14px;
+      transform: translate(-50%, -50%) rotate(45deg);
+      background: rgba(255,77,109,.95);
+      border-radius: 3px;
+      pointer-events:none;
+      z-index:60;
+      animation: floatUp linear forwards;
+      box-shadow: 0 10px 25px rgba(255,77,109,.18);
+    }
+    .heart::before,
+    .heart::after{
+      content:"";
+      position:absolute;
+      width: 14px;
+      height: 14px;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .heart::before{ left:-7px; top:0; }
+    .heart::after{ top:-7px; left:0; }
+
+    @keyframes floatUp{
+      0%{
+        opacity: 0;
+        transform: translate(var(--x), var(--y)) rotate(45deg) scale(.8);
+      }
+      10%{ opacity: 1; }
+      100%{
+        opacity: 0;
+        transform: translate(calc(var(--x) + var(--dx)), calc(var(--y) - var(--dy)))
+                   rotate(45deg) scale(1.2);
+      }
+    }
+
+    /* small screens: stack buttons a bit closer */
+    @media (max-width: 420px){
+      button{ min-width: 128px; padding: 13px 16px; }
+      .yes{ left: 12%; }
+      .no{ left: 56%; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="glow"></div>
+
+      <h1>Will you be my Valentine?</h1>
+      <p>
+        No pressure. Just a small question<br/>
+        from someone who likes you a lot.
+      </p>
+
+      <div class="stage" id="stage">
+        <div class="buttons">
+          <button class="yes" id="yesBtn">Yes 💗</button>
+          <button class="no" id="noBtn">No</button>
+        </div>
+      </div>
+
+      <div class="hint" id="hint">Tip: “No” is allowed 😄</div>
+      <div class="footer">Made with quiet confidence.</div>
+    </div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="result">
+      <div class="glow"></div>
+      <h2>Okay, it’s a date 💘</h2>
+      <p>
+        I’m smiling like an idiot right now.<br/>
+        You just made my day.
+      </p>
+      <button class="close" id="closeBtn">Close</button>
+    </div>
+  </div>
+
+  <script>
+    const stage = document.getElementById("stage");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const overlay = document.getElementById("overlay");
+    const closeBtn = document.getElementById("closeBtn");
+    const hint = document.getElementById("hint");
+
+    let noAttempts = 0;
+    let dodgingEnabled = false;
+
+    // Enable dodging after 2 interactions so it doesn't feel childish.
+    const enableDodgingSoon = () => {
+      noAttempts++;
+      if (noAttempts >= 2) {
+        dodgingEnabled = true;
+        hint.textContent = "…okay now you're just being difficult 😅";
+      }
+    };
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    function moveNoButton() {
+      const stageRect = stage.getBoundingClientRect();
+      const btnRect = noBtn.getBoundingClientRect();
+
+      // Compute max range inside stage (keep some padding)
+      const padding = 10;
+      const maxX = stageRect.width - btnRect.width - padding;
+      const maxY = stageRect.height - btnRect.height - padding;
+
+      // Current position relative to stage
+      const currentLeft = parseFloat(noBtn.style.left || "58");
+      const currentTop = parseFloat(noBtn.style.top || "50");
+
+      // Random new position (in px), then convert to % for responsiveness
+      const xPx = Math.random() * maxX + padding;
+      const yPx = Math.random() * maxY + padding;
+
+      const xPercent = (xPx / stageRect.width) * 100;
+      const yPercent = (yPx / stageRect.height) * 100;
+
+      // Smoothly move
+      noBtn.style.transition = "left 180ms ease, top 180ms ease, transform 180ms ease";
+      noBtn.style.left = clamp(xPercent, 5, 85) + "%";
+      noBtn.style.top = clamp(yPercent, 15, 85) + "%";
+      noBtn.style.transform = "translate(-10%, -50%)";
+
+      // Slight bounce
+      noBtn.animate(
+        [
+          { transform: "translate(-10%, -50%) scale(1)" },
+          { transform: "translate(-10%, -50%) scale(1.05)" },
+          { transform: "translate(-10%, -50%) scale(1)" }
+        ],
+        { duration: 180, easing: "ease-out" }
+      );
+    }
+
+    // Desktop hover dodge
+    noBtn.addEventListener("mouseenter", () => {
+      enableDodgingSoon();
+      if (dodgingEnabled) moveNoButton();
+    });
+
+    // Mobile touch dodge (touchstart)
+    noBtn.addEventListener("touchstart", (e) => {
+      enableDodgingSoon();
+      if (dodgingEnabled) {
+        e.preventDefault();
+        moveNoButton();
+      }
+    }, { passive: false });
+
+    // If they click No early, allow it (classy)
+    noBtn.addEventListener("click", () => {
+      if (!dodgingEnabled) {
+        hint.textContent = "Fair enough. Still… you’re cute for clicking that 🙂";
+      } else {
+        moveNoButton();
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      overlay.classList.add("show");
+      launchHearts(26);
+    });
+
+    closeBtn.addEventListener("click", () => {
+      overlay.classList.remove("show");
+    });
+
+    overlay.addEventListener("click", (e) => {
+      if (e.target === overlay) overlay.classList.remove("show");
+    });
+
+    // Confetti hearts
+    function launchHearts(count = 18){
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      for (let i=0; i<count; i++){
+        const heart = document.createElement("div");
+        heart.className = "heart";
+
+        // start around center-ish
+        const startX = w * (0.35 + Math.random() * 0.30);
+        const startY = h * (0.55 + Math.random() * 0.15);
+
+        // drift
+        const dx = (Math.random() - 0.5) * 280;
+        const dy = 260 + Math.random() * 520;
+
+        const duration = 1200 + Math.random() * 900;
+
+        heart.style.setProperty("--x", startX + "px");
+        heart.style.setProperty("--y", startY + "px");
+        heart.style.setProperty("--dx", dx + "px");
+        heart.style.setProperty("--dy", dy + "px");
+        heart.style.animationDuration = duration + "ms";
+
+        // vary size a bit
+        const s = 10 + Math.random() * 10;
+        heart.style.width = s + "px";
+        heart.style.height = s + "px";
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), duration + 50);
+      }
+    }
+
+    // Keep buttons in view if user rotates screen
+    window.addEventListener("resize", () => {
+      // reset no button position to a safe place
+      noBtn.style.left = "58%";
+      noBtn.style.top = "50%";
+      noBtn.style.transform = "translateY(-50%)";
+    });
+  </script>
+</body>
+</html>
